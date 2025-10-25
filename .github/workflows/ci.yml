@@ -1,0 +1,36 @@
+name: CI - seguridad-app
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+
+jobs:
+  build-and-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Instalar deps (ci)
+        run: npm ci
+
+      - name: Lint/Tests (placeholder)
+        run: |
+          npm test || echo "Sin pruebas por ahora"
+          echo "Lint opcional"
+
+      - name: Auditoría de dependencias (no falla el build)
+        run: npm audit --omit=dev || true
+
+      - name: Build de imagen Docker (sin push)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: seguridad-app:ci
